@@ -1,0 +1,43 @@
+Build a small AllStar IAX2 client for one specific handheld radio. Do not build a QSO One clone.
+
+The radio is a UNIPRO ZX, model ZX, device L809, Android 5.1.1, API 22, build T56. It cannot be upgraded. CPU is 32-bit armeabi-v7a. RAM is about 394 MB. The panel is 160×128 pixels, 120 dpi, landscape, about 213×145 dp. The resource configuration is `smll land -touch -keyb/h/h dpad/v`: treat it as having a d-pad and no touchscreen. The operator uses the side keys. When the radio is plugged into this Linux machine, adb serial is da2ac5a.
+
+What to build
+- One Android app, Java source and target 1.8, minSdk 22, no Kotlin, no Jetpack, no NDK, no native libraries.
+- Use framework widgets (`android.app.Activity`), not AndroidX. Keep the APK to a few megabytes.
+- One AllStar connection over IAX2 (RFC 5456). Codec is G.711 µ-law only, 8 kHz, 20 ms frames (160 bytes).
+- Half duplex, like a radio. Stay connected and play received audio. Transmit only while the hardware PTT key is held.
+- Lock the activity to landscape.
+
+Protocol
+- Implement IAX2 registration and one ongoing call. Include MD5 challenge authentication and Asterisk/AllStar call tokens. A client that ignores call tokens will be rejected.
+- Default UDP port 4569.
+- After registration, dial the configured extension or node number and remain in that call.
+- On PTT down, send voice frames. On PTT up, stop sending voice and keep receiving.
+- Reconnect with backoff if the registration or call drops. Unregister and hang up on exit.
+- Do not implement video, text, transfers, multiple calls, EchoLink, DMR, D-Star, Fusion, M17, P25, or NXDN.
+- Do not copy source from QSO One, DVSwitch, Zoiper, or iaxRpt. Use RFC 5456.
+
+Screen
+- Black background, large high-contrast text, d-pad focus. No touch targets and no phone layout.
+- Main screen shows the node or host, the link state (offline, registering, registered, connected, receiving, transmitting, error), and one short error line.
+- Settings are one field at a time so the custom keyboard does not cover the whole panel: host, port, IAX username, IAX password, dial string, and PTT key.
+- Do not hardcode a PTT keycode. On the PTT setting, have the operator press the side key and save that keyCode. The PTT key must transmit from the main screen even when no field is focused.
+- The only installed keyboard is `com.smartship.inputmethod`. Design around it; do not require `adb shell input text`.
+
+Audio
+- Use AudioRecord and AudioTrack. 8000 Hz, mono, PCM 16-bit, converted to µ-law in Java.
+- Play received audio on the speaker. Request audio focus while the call is up, and hold a partial wake lock so receive continues when the 60-second screen timeout turns the display off.
+- PTT must still work after the screen sleeps.
+
+App behavior
+- Permissions: INTERNET, ACCESS_NETWORK_STATE, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS, WAKE_LOCK.
+- Do not invent node credentials. All of them come from the settings screen.
+- Show one line that transmitting requires the operator's amateur license. Do not add identification bypasses.
+- Zello (`com.loudtalks`) is a system app and starts on boot. Do not force-stop it or change its settings. If it is in front, it may take the PTT key; document that.
+- Package name: `com.doug.panelallstar`. App label: Panel AllStar.
+
+Done when
+- `./gradlew assembleDebug` produces an APK that installs on API 22.
+- If adb serial da2ac5a is attached, install it and confirm the main screen lays out on 160×128 and d-pad focus moves.
+- Do not claim a live AllStar contact unless a real node answers registration. Report the build, the install, and anything you could not test.

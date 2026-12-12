@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Panel AllStar</string>
+    <string name="license_line">TX needs your amateur license</string>
+    <string name="setup">Setup</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="connect">Connect</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="ptt_prompt">Press the PTT side key now</string>
+    <string name="ptt_hint">BACK cancels</string>
+</resources>
